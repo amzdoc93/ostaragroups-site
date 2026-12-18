@@ -169,6 +169,7 @@
     if (LEAD_ENDPOINT) {
       try { await fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(lead) }); } catch (_) {}
     } else await new Promise(r => setTimeout(r, 900));
+    if (!LEAD_ENDPOINT) $('coErr').innerHTML = '<strong>Payment is temporarily unavailable (error 404).</strong>We couldn\'t process the payment right now. Please try again later.';
     $('coErr').classList.add('show'); btn.textContent = 'Payment unavailable';
   });
 
