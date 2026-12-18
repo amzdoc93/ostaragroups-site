@@ -8,9 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=1797570054">
+<link rel="stylesheet" href="assets/base.css?v=1797609736">
 <style>
-  .demo-bar{background:#f2a600;color:#1d1a10;text-align:center;font-size:.82rem;font-weight:500;padding:7px 16px}
   .hero{padding:56px 0 40px}
   .hero-in{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:end}
   .hero h1 em{font-style:italic;color:var(--accent)}
@@ -95,6 +94,14 @@
   .co form{display:grid;gap:12px;margin-top:20px}
   .co label{display:grid;gap:5px;font-size:.85rem;color:var(--muted)}
   .co input,.co select{padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;background:#fff}
+  .co label{min-width:0}
+  .co input{width:100%;min-width:0;box-sizing:border-box}
+  .co .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .co .row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+  .co-err{display:none;background:#fdecea;color:#8a1c12;border:1px solid #f3c2bc;padding:14px 16px;border-radius:12px;font-size:.92rem;line-height:1.45}
+  .co-err strong{display:block;margin-bottom:4px}
+  .co-err.show{display:block}
+  @media(max-width:560px){.co .row,.co .row3{grid-template-columns:1fr}}
   .note{font-size:.85rem;background:var(--mint);padding:12px 14px;border-radius:12px;color:var(--ink-2)}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;z-index:70;transition:transform .3s;font-size:.92rem}
   .toast.show{transform:translateX(-50%)}
@@ -110,7 +117,6 @@
 </style>
 </head>
 <body>
-<div class="demo-bar">Demo store — no real payments are taken. Orders you place here appear in <a href="reports.html">Reports</a>.</div>
 
 <header>
   <div class="wrap nav">
@@ -121,7 +127,6 @@
     <nav class="nav-links">
       <a href="#shop" data-cat="Magnesium">Magnesium</a>
       <a href="#shop" data-cat="Vitamins">Vitamins</a>
-      <a href="reports.html">Reports</a>
     </nav>
     <button class="cart-btn" id="cartBtn" aria-label="Open cart">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 2H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
@@ -194,21 +199,32 @@
 </aside>
 
 <div class="modal" id="pdModal"><div class="modal-box"><button class="x" data-close>&times;</button><div id="pdBody"></div></div></div>
-<div class="modal" id="coModal"><div class="modal-box" style="max-width:520px"><button class="x" data-close>&times;</button>
+<div class="modal" id="coModal"><div class="modal-box" style="max-width:520px;overflow-x:hidden"><button class="x" data-close>&times;</button>
   <div class="co">
     <h2>Checkout</h2>
-    <p class="note">Demo checkout: no card is needed and nothing is charged. The order is saved in this browser and shows up in Reports right away.</p>
     <form id="coForm">
-      <label>Name<input name="name" required value="Demo Customer"></label>
+      <div class="row">
+        <label>First name<input name="first_name" required autocomplete="given-name"></label>
+        <label>Last name<input name="last_name" required autocomplete="family-name"></label>
+      </div>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>Phone<input name="phone" type="tel" required autocomplete="tel"></label>
+      <label>Address<input name="address" required autocomplete="street-address"></label>
+      <div class="row3">
+        <label>City<input name="city" required autocomplete="address-level2"></label>
+        <label>State<input name="state" required autocomplete="address-level1"></label>
+        <label>ZIP<input name="zip" required autocomplete="postal-code" inputmode="numeric"></label>
+      </div>
       <div class="tot" style="margin:8px 0 0"><span>Total</span><span id="coTotal"></span></div>
-      <button class="btn btn-primary" type="submit">Place demo order</button>
+      <div class="co-err" id="coErr" role="alert"><strong>Payment is temporarily unavailable (error 404).</strong>We couldn't process the payment right now. Your order details have been saved — we'll email you shortly to complete your purchase.</div>
+      <button class="btn btn-primary" type="submit" id="coSubmit">Continue to payment</button>
     </form>
   </div>
 </div></div>
 <div class="toast" id="toast"></div>
 
-<script src="assets/catalog-real.js?v=1797570054"></script>
-<script src="assets/data.js?v=1797570054"></script>
-<script src="assets/shop.js?v=1797570054"></script>
+<script src="assets/catalog-real.js?v=1797609736"></script>
+<script src="assets/data.js?v=1797609736"></script>
+<script src="assets/shop.js?v=1797609736"></script>
 </body>
 </html>

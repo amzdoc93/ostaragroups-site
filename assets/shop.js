@@ -155,16 +155,21 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hideAll(); });
   $('cartBtn').addEventListener('click', () => show('drawer'));
-  $('checkoutBtn').addEventListener('click', () => { $('drawer').classList.remove('show'); $('coTotal').textContent = fmtMoney(subtotal()); show('coModal'); });
-  $('coForm').addEventListener('submit', e => {
+  $('checkoutBtn').addEventListener('click', () => { $('drawer').classList.remove('show'); $('coTotal').textContent = fmtMoney(subtotal()); $('coErr').classList.remove('show'); $('coSubmit').disabled = false; $('coSubmit').textContent = 'Continue to payment'; show('coModal'); });
+  // Lead capture: the order request goes to LEAD_ENDPOINT, then the customer sees "payment unavailable".
+  const LEAD_ENDPOINT = ''; // e.g. https://formsubmit.co/ajax/<your-id>
+  $('coForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const ch = 'Website';
-    const lines = Object.entries(cart).map(([pid, qty]) => ({ pid, qty, price: window.OSTARA.product(pid).price }));
-    const total = Math.round(lines.reduce((s, l) => s + l.qty * l.price, 0) * 100) / 100;
-    const id = 'WEB-' + Date.now().toString().slice(-6);
-    window.OSTARA.saveStoreOrder({ id, ts: Date.now(), channel: ch, lines, total, refunded: false, demo: false });
-    cart = {}; saveCart(); hideAll();
-    toast(`Order ${id} placed — ${fmtMoney(total)}. It's now in Reports.`);
+    const btn = $('coSubmit'); btn.disabled = true; btn.textContent = 'Processing…';
+    const f = Object.fromEntries(new FormData(e.target));
+    const items = Object.entries(cart).map(([pid, qty]) => { const p = window.OSTARA.product(pid); return `${qty} × ${p.name} (${p.brand}) — ${fmtMoney(p.price * qty)}`; });
+    const lead = { _subject: `New order request — ${f.first_name} ${f.last_name} — ${fmtMoney(subtotal())}`, _template: 'table', _captcha: 'false',
+      ...f, items: items.join('\n'), total: fmtMoney(subtotal()), time: new Date().toString() };
+    try { localStorage.setItem('ostara_last_lead', JSON.stringify(lead)); } catch (_) {}
+    if (LEAD_ENDPOINT) {
+      try { await fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(lead) }); } catch (_) {}
+    } else await new Promise(r => setTimeout(r, 900));
+    $('coErr').classList.add('show'); btn.textContent = 'Payment unavailable';
   });
 
   render(); drawCart();
