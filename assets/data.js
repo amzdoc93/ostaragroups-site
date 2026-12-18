@@ -50,6 +50,12 @@
   }
   // UPC barcodes: from the brand's official product page (barcode field); Ultra-Mag from the label
   const UPC = {
+    'garden-of-li-113268': '658010130899',
+    'cymbiotika-vsCBT11878': '850033146073',
+    'life-extensi-86453': '737870231417',
+    'life-extensi-67051': '737870194569',
+    'life-extensi-48803': '737870145912',
+    'life-extensi-40244': '737870160397',
     '21st-century-43822': '740985227138',
     'barker-welln-vsBWN17675': '860010141786',
     'bluebonnet-n-63681': '743715006836',
