@@ -40,3 +40,16 @@ footer .logo{color:#fff}
 .contact a{color:#c9dccd}
 .disclaimer{border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px 16px;font-size:.8rem;line-height:1.55}
 @media (max-width:680px){.nav-links{display:none}}
+
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 18px}
+.foot-links a{color:#c9dccd;text-decoration:none}
+.foot-links a:hover{text-decoration:underline}
+.legal{max-width:820px;padding-top:44px;padding-bottom:80px}
+.legal h1{font-size:clamp(2rem,4vw,2.8rem);margin:0 0 8px}
+.legal .eff{color:var(--muted);margin:0 0 28px}
+.legal h2{font-size:1.35rem;margin:30px 0 10px}
+.legal p,.legal li{color:var(--ink-2);font-size:1rem}
+.legal ul,.legal ol{padding-left:22px;display:grid;gap:6px}
+.legal a{color:var(--accent)}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+@media(max-width:680px){.contact-grid{grid-template-columns:1fr}}
