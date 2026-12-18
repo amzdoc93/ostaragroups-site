@@ -87,7 +87,6 @@
   $('back').onclick = () => { S.product = ''; $('fProduct').value = ''; render(); };
   $('pq').oninput = e => { S.pq = e.target.value.trim().toLowerCase(); drawProducts(); };
   $('toggleTable').onclick = () => { S.showTable = !S.showTable; $('seriesTable').style.display = S.showTable ? 'block' : 'none'; $('toggleTable').textContent = S.showTable ? 'Hide data table' : 'Show data table'; };
-  $('clearStore').onclick = () => { if (confirm('Remove all orders placed in the demo store from this browser? Generated demo history stays.')) { O.clearStoreOrders(); ORDERS = O.allOrders(); render(); } };
 
   // ---------- aggregation ----------
   const lineMatch = l => { const p = pmap[l.pid]; return p && (!S.product || l.pid === S.product) && (!S.brand || p.brand === S.brand) && (!S.cat || p.cat === S.cat); };
