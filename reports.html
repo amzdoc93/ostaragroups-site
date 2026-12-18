@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=1797628091">
+<link rel="stylesheet" href="assets/base.css?v=1797628201">
 <style>
   body{background:#f3f1ec}
   .viz-root{--surface-1:#ffffff;--text-primary:#13302a;--text-secondary:#5d716c;--grid:#ece8e0;--series-1:#2f7a63;--series-prev:#a3aaa7}
@@ -157,6 +157,22 @@
 
   <section class="panel">
     <div class="ph">
+      <h3>Products</h3>
+      <div class="r">
+        <input class="search" type="search" id="pq" placeholder="Search products…">
+        <button class="sbtn" id="csvProducts">Export CSV</button>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table id="ptable"></table></div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><h3>Recent orders in this period</h3></div>
+    <div class="tbl-wrap" style="max-height:420px"><table id="otable"></table></div>
+  </section>
+
+  <section class="panel">
+    <div class="ph">
       <h3 id="chartTitle">GMV over time</h3>
       <div class="r">
         <div class="seg" id="gran"></div>
@@ -175,25 +191,10 @@
     <section class="panel"><div class="ph"><h3>GMV by form</h3></div><div class="bars" id="byForm"></div></section>
   </div>
 
-  <section class="panel">
-    <div class="ph">
-      <h3>Products</h3>
-      <div class="r">
-        <input class="search" type="search" id="pq" placeholder="Search products…">
-        <button class="sbtn" id="csvProducts">Export CSV</button>
-      </div>
-    </div>
-    <div class="tbl-wrap"><table id="ptable"></table></div>
-  </section>
-
-  <section class="panel">
-    <div class="ph"><h3>Recent orders in this period</h3></div>
-    <div class="tbl-wrap" style="max-height:420px"><table id="otable"></table></div>
-  </section>
 </main>
 
-<script src="assets/catalog-real.js?v=1797628091"></script>
-<script src="assets/data.js?v=1797628091"></script>
-<script src="assets/reports.js?v=1797628091"></script>
+<script src="assets/catalog-real.js?v=1797628201"></script>
+<script src="assets/data.js?v=1797628201"></script>
+<script src="assets/reports.js?v=1797628201"></script>
 </body>
 </html>
