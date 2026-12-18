@@ -113,6 +113,7 @@
           <dt>Form</dt><dd>${p.form}</dd>
           ${p.strength ? `<dt>Strength</dt><dd>${p.strength}</dd>` : ''}
           <dt>Size</dt><dd>${p.size}</dd>
+          ${p.upc ? `<dt>UPC</dt><dd>${p.upc}</dd>` : ''}
         </dl>
         ${p.img ? `<p class="meta" style="margin:-10px 0 18px">Photo: official product image from ${brandName(p)}.</p>` : ''}
         <div class="buy"><span class="price" style="font-size:1.7rem">${fmtMoney(p.price)}</span><button class="add" data-add="${p.id}" style="padding:12px 22px">Add to cart</button></div>

@@ -48,6 +48,11 @@
     CATALOG.length = 0;
     window.OSTARA_REAL.products.forEach(p => CATALOG.push(p));
   }
+  // UPC barcodes (from the product label)
+  const UPC = {
+    'source-natur-1415': '021078008033' // Source Naturals Ultra-Mag, 120 Tablets
+  };
+  CATALOG.forEach(p => { if (UPC[p.id]) p.upc = UPC[p.id]; });
 
   const CHANNELS = ['Website']; // the store sells only through its own website
   const DAYS = 760; // ~2 years + a margin, so "last 12 months" can be compared with the previous 12

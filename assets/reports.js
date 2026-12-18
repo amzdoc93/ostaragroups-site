@@ -182,7 +182,7 @@
     // product drill-down header
     const p = S.product && pmap[S.product];
     $('crumb').classList.toggle('show', !!p);
-    if (p) { $('crumbT').textContent = `${brandName(p.brand)} — ${p.name}`; $('crumbM').textContent = `${p.cat} · ${p.form} · ${p.size} · list price ${fmtMoney(p.price)}`; }
+    if (p) { $('crumbT').textContent = `${brandName(p.brand)} — ${p.name}`; $('crumbM').textContent = `${p.cat} · ${p.form} · ${p.size} · list price ${fmtMoney(p.price)}${p.upc ? ' · UPC ' + p.upc : ''}`; }
 
     // KPI tiles (click = chart metric)
     const c = CUR.tot, q = PREV.tot;
@@ -283,7 +283,7 @@
     return [...ids].map(id => {
       const p = pmap[id], c = CUR.byP[id] || { gmv: 0, units: 0, orders: 0, refunds: 0 }, pv = (PREV.byP[id] || {}).gmv || 0;
       return { id, p, name: p.name, brand: brandName(p.brand), cat: p.cat, units: c.units, orders: c.orders, gmv: c.gmv, share: CUR.tot.gmv ? c.gmv / CUR.tot.gmv : 0, asp: c.units ? c.gmv / c.units : 0, refunds: c.refunds, prev: pv, chg: pv ? (c.gmv - pv) / pv : (c.gmv ? Infinity : 0) };
-    }).filter(r => !S.pq || (r.name + ' ' + r.brand + ' ' + r.p.form).toLowerCase().includes(S.pq));
+    }).filter(r => !S.pq || (r.name + ' ' + r.brand + ' ' + r.p.form + ' ' + (r.p.upc || '')).toLowerCase().includes(S.pq));
   }
   function drawProducts() {
     const rows = productRows();
@@ -294,7 +294,7 @@
     const T = rows.reduce((a, r) => ({ units: a.units + r.units, orders: a.orders + r.orders, gmv: a.gmv + r.gmv, refunds: a.refunds + r.refunds, prev: a.prev + r.prev }), { units: 0, orders: 0, gmv: 0, refunds: 0, prev: 0 });
     $('ptable').innerHTML = `<thead><tr>${cols.map(([key, l, num]) => `<th data-s="${key}" class="${num ? 'num' : ''} ${S.sort === key ? 's' + (S.asc ? ' asc' : '') : ''}">${l}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(r => `<tr data-id="${r.id}" class="${r.id === S.product ? 'sel' : ''}">
-        <td><div class="pn">${r.name}</div><div class="pb">${r.brand} · ${r.p.form}</div></td>
+        <td><div class="pn">${r.name}</div><div class="pb">${r.brand} · ${r.p.form}${r.p.upc ? ` · UPC ${r.p.upc}` : ''}</div></td>
         <td>${r.cat}</td><td class="num">${int(r.units)}</td><td class="num">${int(r.orders)}</td><td class="num"><b>${fmtMoney(r.gmv)}</b></td>
         <td class="num"><div class="share"><span>${(r.share * 100).toFixed(1)}%</span><span class="t"><i style="width:${Math.min(100, r.share * 100 * 3)}%"></i></span></div></td>
         <td class="num">${r.units ? fmtMoney(r.asp) : '—'}</td><td class="num">${r.refunds ? fmtMoney(r.refunds) : '—'}</td>${S.cmp ? `<td class="num">${chgCell(r)}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${cols.length}" style="text-align:center;color:var(--muted);padding:30px">No product sales match these filters.</td></tr>`}</tbody>
@@ -323,8 +323,8 @@
     a.download = name; a.click();
   }
   const tag = () => `${iso(S.range[0])}_${iso(addDays(S.range[1], -1))}`;
-  $('csvProducts').onclick = () => csv(`products_${tag()}.csv`, [['Product', 'Brand', 'Category', 'Form', 'Units', 'Orders', 'GMV', 'Share %', 'Avg price', 'Refunds', 'Previous GMV', 'Change %'],
-    ...productRows().sort((a, b) => b.gmv - a.gmv).map(r => [r.name, r.brand, r.cat, r.p.form, r.units, r.orders, r.gmv.toFixed(2), (r.share * 100).toFixed(2), r.asp.toFixed(2), r.refunds.toFixed(2), r.prev.toFixed(2), r.chg === Infinity ? 'new' : (r.chg * 100).toFixed(2)])]);
+  $('csvProducts').onclick = () => csv(`products_${tag()}.csv`, [['Product', 'UPC', 'Brand', 'Category', 'Form', 'Units', 'Orders', 'GMV', 'Share %', 'Avg price', 'Refunds', 'Previous GMV', 'Change %'],
+    ...productRows().sort((a, b) => b.gmv - a.gmv).map(r => [r.name, r.p.upc || '', r.brand, r.cat, r.p.form, r.units, r.orders, r.gmv.toFixed(2), (r.share * 100).toFixed(2), r.asp.toFixed(2), r.refunds.toFixed(2), r.prev.toFixed(2), r.chg === Infinity ? 'new' : (r.chg * 100).toFixed(2)])]);
   $('csvSeries').onclick = () => {
     const empty = { gmv: 0, orders: 0, units: 0, refunds: 0 };
     csv(`timeseries_${GRAN}_${tag()}.csv`, [['Period start', 'GMV', 'Net sales', 'Orders', 'Units', 'Refunds', 'Previous period GMV'],
