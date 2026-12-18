@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports — Ostara Group</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css?v=1797570054">
+<style>
+  body{background:#f3f1ec}
+  .viz-root{--surface-1:#ffffff;--text-primary:#13302a;--text-secondary:#5d716c;--grid:#ece8e0;--series-1:#2f7a63;--series-prev:#a3aaa7}
+  main{padding:28px 0 80px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+  .top h1{font-size:2rem}
+  .top .sub{color:var(--muted);font-size:.92rem;margin-top:4px}
+  .demo-note{font-size:.8rem;background:#fff4d6;border:1px solid #f0d58a;color:#5a4508;border-radius:10px;padding:8px 12px}
+
+  /* filter bar: one row above everything it scopes */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:18px;position:sticky;top:66px;z-index:20}
+  .fsel{position:relative}
+  .fbtn,.filters select,.filters input[type=date]{font:inherit;font-size:.9rem;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  .fbtn{display:flex;align-items:center;gap:8px;font-weight:600}
+  .fbtn .rng{font-weight:400;color:var(--muted)}
+  .menu{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 40px -20px rgba(0,0,0,.3);min-width:260px;padding:6px;display:none;z-index:30}
+  .menu.show{display:block}
+  .menu button.p{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:.92rem;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--ink)}
+  .menu button.p:hover{background:#f4f2ee}
+  .menu button.p.on{font-weight:700}
+  .menu button.p.on::after{content:"✓";font-weight:700}
+  .custom{border-top:1px solid var(--line);margin-top:6px;padding:10px 8px 6px;display:grid;gap:8px}
+  .custom .row{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}
+  .custom input{flex:1;font:inherit;font-size:.85rem;padding:7px 8px;border:1px solid var(--line);border-radius:8px}
+  .custom .apply{border:0;background:var(--ink);color:#fff;border-radius:8px;padding:8px;font:inherit;font-weight:600;cursor:pointer}
+  .toggle{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--ink-2);cursor:pointer;margin-left:auto}
+  .toggle input{accent-color:var(--accent);width:16px;height:16px}
+
+  .crumb{display:none;align-items:center;gap:12px;margin-bottom:16px;background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+  .crumb.show{display:flex}
+  .crumb button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+  .crumb .t{font-weight:600}
+  .crumb .m{color:var(--muted);font-size:.88rem}
+
+  /* KPI tiles double as the chart's metric picker */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px}
+  .kpi{background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative}
+  .kpi:hover{border-color:#cfc8ba}
+  .kpi.on{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+  .kpi .l{font-size:.8rem;color:var(--muted)}
+  .kpi .v{font-family:Fraunces,serif;font-size:1.6rem;font-weight:600;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .kpi .d{font-size:.8rem;color:var(--muted)}
+  .up{color:var(--good)} .down{color:var(--bad)}
+
+  .panel{background:var(--surface-1);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+  .ph{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .ph h3{font-family:Inter,sans-serif;font-size:1rem;font-weight:600}
+  .ph .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:0;background:#fff;font:inherit;font-size:.82rem;padding:7px 12px;cursor:pointer;color:var(--ink-2)}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--ink);color:#fff}
+  .seg button:disabled{opacity:.35;cursor:not-allowed}
+  .sbtn{border:1px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-size:.82rem;padding:7px 12px;cursor:pointer;color:var(--ink-2)}
+  .sbtn:hover{border-color:var(--ink)}
+
+  .legend{display:flex;gap:18px;font-size:.82rem;color:var(--text-secondary);margin-bottom:8px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--series-1)}
+  .legend i.prev{border-top:2px dashed var(--series-prev)}
+  .chart{position:relative;height:300px}
+  .chart svg{display:block;width:100%;height:100%}
+  .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px -12px rgba(0,0,0,.3);padding:10px 12px;font-size:.82rem;min-width:170px;display:none;z-index:5}
+  .tip .h{font-weight:600;margin-bottom:6px}
+  .tip .row{display:flex;justify-content:space-between;gap:16px;color:var(--text-secondary)}
+  .tip .row b{color:var(--text-primary);font-variant-numeric:tabular-nums}
+  .tip .sw{display:inline-block;width:10px;height:2px;background:var(--series-1);margin-right:6px;vertical-align:middle}
+  .tip .sw.prev{background:var(--series-prev)}
+
+  .two{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .bars{display:grid;gap:10px}
+  .bar-row{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;font-size:.86rem;cursor:pointer;border-radius:8px;padding:2px 4px}
+  .bar-row:hover{background:#f6f4ef}
+  .bar-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-track{height:10px;background:#f1eee8;border-radius:4px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--series-1);border-radius:0 4px 4px 0}
+  .bar-row .val{text-align:right;font-variant-numeric:tabular-nums}
+
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{text-align:left;font-weight:600;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;background:#fff}
+  th.num,td.num{text-align:right}
+  th.s::after{content:" ↓"} th.s.asc::after{content:" ↑"}
+  td{padding:10px;border-bottom:1px solid #f1eee8;font-variant-numeric:tabular-nums}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#faf8f4}
+  .pn{font-weight:500}
+  .pb{font-size:.78rem;color:var(--muted)}
+  .share{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+  .share .t{width:60px;height:6px;background:#f1eee8;border-radius:3px;overflow:hidden}
+  .share .t i{display:block;height:100%;background:var(--series-1)}
+  .tbl-wrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+  .search{font:inherit;font-size:.88rem;padding:8px 12px;border-radius:10px;border:1px solid var(--line);min-width:220px}
+  .pill{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:999px;background:#eef3ef;color:var(--ink-2)}
+  .pill.ref{background:#fde8e6;color:#8b2a1f}
+  .pill.web{background:#e6effa;color:#1d4f8a}
+  tfoot td{font-weight:600;border-top:2px solid var(--line);background:#faf8f4;position:sticky;bottom:0}
+
+  @media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
+  @media (max-width:640px){.kpis{grid-template-columns:1fr 1fr}.toggle{margin-left:0}.filters{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a href="index.html" class="logo">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#13302a"/><path d="M16 6c3.5 4.2 5.5 7.6 5.5 10.5a5.5 5.5 0 0 1-11 0C10.5 13.6 12.5 10.2 16 6z" fill="#c9dccd"/></svg>
+      Ostara Group
+    </a>
+    <nav class="nav-links"><a href="index.html">Store</a><a href="reports.html" class="on">Reports</a></nav>
+    <span></span>
+  </div>
+</header>
+
+<main class="wrap viz-root">
+  <div class="top">
+    <div>
+      <h1>Sales reports</h1>
+      <div class="sub" id="subtitle"></div>
+    </div>
+    <div class="demo-note">Demo data: generated sales history + orders placed in the demo store from this browser.</div>
+  </div>
+
+  <div class="filters" role="group" aria-label="Report filters">
+    <div class="fsel">
+      <button class="fbtn" id="rangeBtn" aria-haspopup="true"><span id="rangeName"></span><span class="rng" id="rangeDates"></span> ▾</button>
+      <div class="menu" id="rangeMenu">
+        <div id="presets"></div>
+        <div class="custom">
+          <div style="font-size:.8rem;font-weight:600">Custom range</div>
+          <div class="row">From <input type="date" id="cFrom"></div>
+          <div class="row">To&nbsp;&nbsp;&nbsp;&nbsp; <input type="date" id="cTo"></div>
+          <button class="apply" id="cApply">Apply</button>
+        </div>
+      </div>
+    </div>
+    <select id="fCat" aria-label="Category"><option value="">All categories</option></select>
+    <select id="fBrand" aria-label="Brand"><option value="">All brands</option></select>
+    <select id="fProduct" aria-label="Product"><option value="">All products</option></select>
+    <label class="toggle"><input type="checkbox" id="cmp" checked> Compare with previous period</label>
+  </div>
+
+  <div class="crumb" id="crumb"><button id="back">← All products</button><span class="t" id="crumbT"></span><span class="m" id="crumbM"></span></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section class="panel">
+    <div class="ph">
+      <h3 id="chartTitle">GMV over time</h3>
+      <div class="r">
+        <div class="seg" id="gran"></div>
+        <button class="sbtn" id="toggleTable">Show data table</button>
+        <button class="sbtn" id="csvSeries">Export CSV</button>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+    <div id="seriesTable" style="display:none;margin-top:16px"></div>
+  </section>
+
+  <div class="two">
+    <section class="panel"><div class="ph"><h3>GMV by brand</h3></div><div class="bars" id="byBrand"></div></section>
+    <section class="panel"><div class="ph"><h3>GMV by category</h3></div><div class="bars" id="byCat"></div></section>
+    <section class="panel"><div class="ph"><h3>GMV by form</h3></div><div class="bars" id="byForm"></div></section>
+  </div>
+
+  <section class="panel">
+    <div class="ph">
+      <h3>Products</h3>
+      <div class="r">
+        <input class="search" type="search" id="pq" placeholder="Search products…">
+        <button class="sbtn" id="csvProducts">Export CSV</button>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table id="ptable"></table></div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><h3>Recent orders in this period</h3><div class="r"><button class="sbtn" id="clearStore">Clear demo-store orders</button></div></div>
+    <div class="tbl-wrap" style="max-height:420px"><table id="otable"></table></div>
+  </section>
+</main>
+
+<script src="assets/catalog-real.js?v=1797570054"></script>
+<script src="assets/data.js?v=1797570054"></script>
+<script src="assets/reports.js?v=1797570054"></script>
+</body>
+</html>
