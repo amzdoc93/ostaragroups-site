@@ -310,9 +310,9 @@
   // ---------- recent orders ----------
   function drawOrders() {
     const list = CUR.list.slice(-60).reverse();
-    $('otable').innerHTML = `<thead><tr><th>Order</th><th>Date</th><th>Items</th><th class="num">Order total</th><th class="num">Matching GMV</th><th>Status</th></tr></thead><tbody>` +
+    $('otable').innerHTML = `<thead><tr><th>Order</th><th>Date</th><th>Product</th><th class="num">Qty</th><th class="num">Order total</th><th class="num">Matching GMV</th><th>Status</th></tr></thead><tbody>` +
       (list.map(({ o, g }) => `<tr style="cursor:default"><td>${o.id} ${o.demo ? '' : '<span class="pill web">demo store</span>'}</td><td>${new Date(o.ts).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</td>
-        <td>${o.lines.map(l => `${l.qty}× ${pmap[l.pid] ? pmap[l.pid].name : l.pid}`).join('<br>')}</td><td class="num">${fmtMoney(o.total)}</td><td class="num">${fmtMoney(g)}</td><td>${o.refunded ? '<span class="pill ref">Refunded</span>' : '<span class="pill">Paid</span>'}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:30px">No orders in this period.</td></tr>') + '</tbody>';
+        <td>${o.lines.map(l => { const p = pmap[l.pid]; return p ? `<strong>${p.name}</strong> <span style="color:var(--muted)">· ${brandName(p.brand)}</span>` : l.pid; }).join('<br>')}</td><td class="num">${o.lines.map(l => l.qty).join('<br>')}</td><td class="num">${fmtMoney(o.total)}</td><td class="num">${fmtMoney(g)}</td><td>${o.refunded ? '<span class="pill ref">Refunded</span>' : '<span class="pill">Paid</span>'}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:30px">No orders in this period.</td></tr>') + '</tbody>';
   }
 
   // ---------- CSV ----------

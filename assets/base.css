@@ -35,5 +35,8 @@ header{position:sticky;top:0;z-index:30;background:rgba(247,243,236,.9);backdrop
 footer{background:#0d231f;color:rgba(255,255,255,.65);padding:44px 0 36px;font-size:.86rem}
 .foot{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-bottom:24px}
 footer .logo{color:#fff}
+.contact{font-style:normal;line-height:1.7}
+.contact strong{display:block;color:#fff;font-weight:600}
+.contact a{color:#c9dccd}
 .disclaimer{border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px 16px;font-size:.8rem;line-height:1.55}
 @media (max-width:680px){.nav-links{display:none}}
